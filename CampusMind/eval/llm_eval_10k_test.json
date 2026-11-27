@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-11-27T05:58:13+00:00",
+  "dataset": {
+    "name": "CampusPolicyQA synthetic benchmark",
+    "version": "2.0.0",
+    "seed": 42,
+    "split": "test",
+    "evaluated_items": 25
+  },
+  "config": {
+    "prompt_version": "v3",
+    "retrieval_mode": "hybrid",
+    "top_k": 4,
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "models": [
+      "qwen3.5:4b",
+      "gemma3:4b"
+    ]
+  },
+  "execution_time_sec": 2075.37,
+  "experiment_a_gold_evidence": {
+    "qwen3.5:4b": {
+      "counts": {
+        "total": 25,
+        "answerable": 22,
+        "unanswerable": 3,
+        "retrieval_hits": 0,
+        "retrieval_failures": 0,
+        "generation_failures_given_hit": 0
+      },
+      "exact_match": 0.0,
+      "token_f1": 0.38,
+      "answer_correctness": 0.1818,
+      "faithfulness": 0.4508,
+      "citation_precision": 0.7197,
+      "citation_recall": 0.7727,
+      "unsupported_claim_rate": 0.8636,
+      "correct_abstention_rate": 1.0,
+      "latency_ms": {
+        "mean": 14733.0,
+        "p50": 14819.58,
+        "p95": 23609.45
+      }
+    },
+    "gemma3:4b": {
+      "counts": {
+        "total": 25,
+        "answerable": 22,
+        "unanswerable": 3,
+        "retrieval_hits": 0,
+        "retrieval_failures": 0,
+        "generation_failures_given_hit": 0
+      },
+      "exact_match": 0.0,
+      "token_f1": 0.5519,
+      "answer_correctness": 0.6364,
+      "faithfulness": 0.6667,
+      "citation_precision": 0.6326,
+      "citation_recall": 0.7273,
+      "unsupported_claim_rate": 0.4091,
+      "correct_abstention_rate": 1.0,
+      "latency_ms": {
+        "mean": 10603.0,
+        "p50": 9811.55,
+        "p95": 15089.62
+      }
+    }
+  },
+  "experiment_b_end_to_end_rag": {
+    "qwen3.5:4b": {
+      "counts": {
+        "total": 25,
+        "answerable": 22,
+        "unanswerable": 3,
+        "retrieval_hits": 1,
+        "retrieval_failures": 21,
+        "generation_failures_given_hit": 1
+      },
+      "exact_match": 0.0,
+      "token_f1": 0.2906,
+      "answer_correctness": 0.0909,
+      "faithfulness": 0.7008,
+      "citation_precision": 0.3561,
+      "citation_recall": 0.5,
+      "unsupported_claim_rate": 0.5455,
+      "correct_abstention_rate": 0.6667,
+      "latency_ms": {
+        "mean": 31376.0,
+        "p50": 31167.26,
+        "p95": 37928.56
+      }
+    },
+    "gemma3:4b": {
+      "counts": {
+        "total": 25,
+        "answerable": 22,
+        "unanswerable": 3,
+        "retrieval_hits": 1,
+        "retrieval_failures": 21,
+        "generation_failures_given_hit": 1
+      },
+      "exact_match": 0.0,
+      "token_f1": 0.4712,
+      "answer_correctness": 0.4545,
+      "faithfulness": 0.75,
+      "citation_precision": 0.3864,
+      "citation_recall": 0.5,
+      "unsupported_claim_rate": 0.3182,
+      "correct_abstention_rate": 1.0,
+      "latency_ms": {
+        "mean": 23353.7,
+        "p50": 23866.08,
+        "p95": 26788.72
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "venvPath": "CampusMind",
+  "venv": ".venv",
+  "extraPaths": [
+    "CampusMind"
+  ]
+}

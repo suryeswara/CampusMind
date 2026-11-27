@@ -1,0 +1,49 @@
+{
+  "records": 10000,
+  "documents": 200,
+  "units": 40,
+  "splits": {
+    "validation": 1500,
+    "test": 1500,
+    "train": 7000
+  },
+  "split_documents": {
+    "validation": 30,
+    "test": 30,
+    "train": 140
+  },
+  "question_types": {
+    "direct_factual": 2200,
+    "numerical": 1600,
+    "ambiguous": 400,
+    "procedure": 1000,
+    "comparison": 600,
+    "multi_hop": 800,
+    "follow_up": 600,
+    "conditional": 1200,
+    "table_lookup": 800,
+    "unanswerable": 800
+  },
+  "answerability": {
+    "answerable": 8800,
+    "ambiguous": 400,
+    "unanswerable": 800
+  },
+  "difficulty": {
+    "easy": 4200,
+    "medium": 5600,
+    "hard": 200
+  },
+  "reasoning": {
+    "lookup": 6200,
+    "arithmetic": 1003,
+    "clarification": 400,
+    "comparison": 397,
+    "threshold": 1200,
+    "absence": 800
+  },
+  "unique_questions": 9424,
+  "unique_question_history_pairs": 10000,
+  "unique_question_skeletons": 2285,
+  "avg_document_chars": 3342
+}

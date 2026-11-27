@@ -1,0 +1,27 @@
+{
+  "dataset_name": "CampusPolicyQA synthetic benchmark",
+  "version": "2.0.0",
+  "seed": 42,
+  "synthetic_only": true,
+  "institution": "Fictional Example University (FEU)",
+  "records": 10000,
+  "documents": 200,
+  "split_counts": {
+    "validation": 1500,
+    "test": 1500,
+    "train": 7000
+  },
+  "files": {
+    "LICENSE": "776581a827398d091c6e3fef7804d9bbb5f5d786a1e3d7ec170e745280680a2a",
+    "README.md": "3a3272f4c2ca6504b11ddd47de6a5c269c08a6743c2af4c6415db59bda008990",
+    "data/campuspolicyqa_10000.jsonl": "fca3c6a9df106e5b2a7dcdc095cbdb56d72b72b9ce3e987893e34ae92fb0d5f5",
+    "data/synthetic_documents.jsonl": "7771f8f0288f500f582df3829a54b278845f7f64093e96687129f38f11053c9d",
+    "data/test.jsonl": "b04be00537896e853e327759b6a58a373152b0efe179dcc5e1f446e2cbd15e49",
+    "data/train.jsonl": "2876a4df354ab561aa432d0945a0d34aa64281eb4950f6ef6b1a5f48ee9e810c",
+    "data/validation.jsonl": "fe8dd78189f0e740dbb4e7cc958c059f95849792844de723e907ff29eeb6d5ea",
+    "evaluation/evaluate_ollama.py": "cfc77c94a1db2fd44b00ee18c437e9e155d6142db9ab368c47ab600cf2f42cf5",
+    "evaluation/evaluate_retrieval.py": "3287af3668e694c76ac6bf4b2e8eb0d6afcb5befb501d6afc4d2da5772671a44",
+    "scripts/generate_dataset.py": "65dee29e7d15bf1034f4c99722fa790afd6a4d87e6d08f8380f733e8bab9dddf",
+    "scripts/validate_dataset.py": "0283a3dab525b7a849392c036c0595b69e16e051aa6d211aa47e12471c9b5a06"
+  }
+}

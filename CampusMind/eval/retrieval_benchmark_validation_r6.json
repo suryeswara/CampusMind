@@ -1,0 +1,125 @@
+{
+  "timestamp_utc": "2026-11-25T19:26:34+00:00",
+  "dataset": {
+    "name": "CampusPolicyQA synthetic benchmark",
+    "version": "1.0.0",
+    "seed": 42,
+    "synthetic_only": true,
+    "split": "validation",
+    "total_items": 300,
+    "answerable_items": 276,
+    "unanswerable_items": 24,
+    "source_documents": 15,
+    "total_chunks": 30
+  },
+  "config": {
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "fetch_k": 20,
+    "top_k": 10,
+    "rrf_k": 60,
+    "max_distance": 1.0,
+    "min_rerank_score": -4.0
+  },
+  "execution_time_sec": 1694.02,
+  "results": {
+    "vector": {
+      "document_level": {
+        "recall@5": 0.7681,
+        "recall@10": 0.9167,
+        "mrr": 0.5299,
+        "ndcg@10": 0.6181
+      },
+      "evidence_level": {
+        "recall@5": 0.6739,
+        "recall@10": 0.8007,
+        "mrr": 0.4861,
+        "ndcg@10": 0.5613
+      },
+      "unanswerable_abstention": {
+        "abstained": 0,
+        "total": 24,
+        "rate": 0.0
+      },
+      "latency_ms": {
+        "mean": 50.2,
+        "p50": 50.56,
+        "p95": 61.12
+      }
+    },
+    "hybrid_score": {
+      "document_level": {
+        "recall@5": 0.692,
+        "recall@10": 0.9058,
+        "mrr": 0.4852,
+        "ndcg@10": 0.5755
+      },
+      "evidence_level": {
+        "recall@5": 0.6087,
+        "recall@10": 0.7935,
+        "mrr": 0.451,
+        "ndcg@10": 0.5328
+      },
+      "unanswerable_abstention": {
+        "abstained": 0,
+        "total": 24,
+        "rate": 0.0
+      },
+      "latency_ms": {
+        "mean": 53.88,
+        "p50": 53.23,
+        "p95": 64.41
+      }
+    },
+    "hybrid": {
+      "document_level": {
+        "recall@5": 0.8043,
+        "recall@10": 0.9384,
+        "mrr": 0.5405,
+        "ndcg@10": 0.6207
+      },
+      "evidence_level": {
+        "recall@5": 0.7246,
+        "recall@10": 0.8877,
+        "mrr": 0.4999,
+        "ndcg@10": 0.5927
+      },
+      "unanswerable_abstention": {
+        "abstained": 0,
+        "total": 24,
+        "rate": 0.0
+      },
+      "latency_ms": {
+        "mean": 54.18,
+        "p50": 54.12,
+        "p95": 63.79
+      }
+    },
+    "hybrid_rerank": {
+      "document_level": {
+        "recall@5": 0.7754,
+        "recall@10": 0.942,
+        "mrr": 0.5931,
+        "ndcg@10": 0.6704
+      },
+      "evidence_level": {
+        "recall@5": 0.7754,
+        "recall@10": 0.942,
+        "mrr": 0.5931,
+        "ndcg@10": 0.6716
+      },
+      "unanswerable_abstention": {
+        "abstained": 0,
+        "total": 24,
+        "rate": 0.0
+      },
+      "latency_ms": {
+        "mean": 5444.33,
+        "p50": 4893.5,
+        "p95": 9128.9
+      }
+    }
+  }
+}
