@@ -1,3 +1,5 @@
+"""Centralized runtime configuration loaded from environment variables and .env."""
+
 import os
 from pathlib import Path
 
@@ -28,8 +30,8 @@ MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", 0.8))
 # Gate 2: reranker score must be above this (raw logit, higher = more relevant).
 MIN_RERANK_SCORE = float(os.getenv("MIN_RERANK_SCORE", -4))
 
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
-LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
+LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
 PROMPT_VERSION = os.getenv("PROMPT_VERSION", "v3")
 
 HISTORY_TURNS = 6                              # messages used for rewriting
