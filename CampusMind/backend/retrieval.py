@@ -1,10 +1,11 @@
+"""Multi-strategy retrieval engine: BM25, dense vector, score fusion, RRF, and CrossEncoder."""
+
 import re
 from dataclasses import dataclass
 from functools import lru_cache
 
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder
 
 from backend import config
 from backend.vectorstore import get_vectorstore
@@ -12,6 +13,8 @@ from backend.vectorstore import get_vectorstore
 
 @dataclass
 class Hit:
+    """Scored retrieval result pairing a LangChain Document with its relevance score."""
+
     doc: Document
     score: float
 
@@ -19,6 +22,7 @@ class Hit:
 # ---------- BM25 (keyword) index ----------
 
 def tokenize(text: str) -> list[str]:
+    """Lowercase and extract alphanumeric word tokens for BM25 indexing and querying."""
     return re.findall(r"\w+", text.lower())
 
 
@@ -111,10 +115,13 @@ def rrf(rank_lists, k: int = config.RRF_K):
 
 @lru_cache(maxsize=1)
 def get_reranker():
+    """Lazily load and cache the CrossEncoder reranking model (optional on slim deployments)."""
+    from sentence_transformers import CrossEncoder
     return CrossEncoder(config.RERANK_MODEL)
 
 
 def rerank(query, candidates, top_k):
+    """Score (query, candidate) pairs with the CrossEncoder and return top_k Hits."""
     if not candidates:
         return []
     pairs = [(query, doc.page_content) for doc, _ in candidates]

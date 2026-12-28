@@ -1,3 +1,6 @@
+"""FastAPI application entry point: auth/profile APIs, document upload/serve, SSE chat, and UI."""
+
+import gc
 import hmac
 import json
 import logging
@@ -20,13 +23,16 @@ logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Initialize SQLite, sync on-disk documents, build BM25, and warm up embeddings on startup."""
     store.init()
     ingest.sync_folder()        # index any PDFs already on disk
+    gc.collect()
     retrieval.rebuild_bm25()
     try:
         retrieval.warm_up()
     except Exception:
         logging.exception("Model warm-up failed")
+    gc.collect()
     yield
 
 
@@ -42,6 +48,7 @@ app.add_middleware(
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    """Attach defensive HTTP security headers (nosniff, SAMEORIGIN, Referrer-Policy) to responses."""
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -100,11 +107,13 @@ class FeedbackRequest(BaseModel):
 
 @app.get("/api/health")
 def health():
+    """Return service health status and whether an LLM backend is configured."""
     return {"status": "ok", "llm_configured": bool(config.GROQ_API_KEY) or config.LLM_PROVIDER == "ollama"}
 
 
 @app.get("/api/docs")
 def docs():
+    """List all indexed documents and their chunk counts."""
     return ingest.list_docs()
 
 
@@ -138,6 +147,7 @@ class ProfileUpdateRequest(BaseModel):
 
 
 def _set_session_cookie(response: Response, token: str) -> None:
+    """Attach an HTTP-only SameSite=Lax session cookie (7-day TTL) to the response."""
     response.set_cookie(
         key="cgpt_session",
         value=token,
@@ -149,11 +159,13 @@ def _set_session_cookie(response: Response, token: str) -> None:
 
 
 def current_user(cgpt_session: str = Cookie(default="")) -> dict | None:
+    """Resolve the currently signed-in user from the cgpt_session cookie, or None."""
     return store.get_session_user(cgpt_session) if cgpt_session else None
 
 
 @app.post("/api/auth/register")
 def register(req: RegisterRequest, response: Response, _: None = Depends(rate_limit)):
+    """Create a new user account, start a session cookie, and return the profile."""
     if "@" not in req.email:
         raise HTTPException(400, "Enter a valid email address.")
     try:
@@ -167,6 +179,7 @@ def register(req: RegisterRequest, response: Response, _: None = Depends(rate_li
 
 @app.post("/api/auth/login")
 def login(req: LoginRequest, response: Response, _: None = Depends(rate_limit)):
+    """Authenticate email/password credentials, set session cookie, and return user profile."""
     user = store.authenticate_user(req.email, req.password)
     if not user:
         raise HTTPException(401, "Invalid email or password.")
@@ -177,6 +190,7 @@ def login(req: LoginRequest, response: Response, _: None = Depends(rate_limit)):
 
 @app.post("/api/auth/logout")
 def logout(response: Response, cgpt_session: str = Cookie(default="")):
+    """Invalidate the active session token and clear the cgpt_session cookie."""
     if cgpt_session:
         store.delete_session(cgpt_session)
     response.delete_cookie("cgpt_session", path="/")
@@ -185,6 +199,7 @@ def logout(response: Response, cgpt_session: str = Cookie(default="")):
 
 @app.get("/api/auth/me")
 def me(user: dict | None = Depends(current_user)):
+    """Return the signed-in user's profile or 401 if unauthenticated."""
     if not user:
         raise HTTPException(401, "Not signed in.")
     return user
@@ -192,6 +207,7 @@ def me(user: dict | None = Depends(current_user)):
 
 @app.put("/api/auth/profile")
 def update_profile(req: ProfileUpdateRequest, user: dict | None = Depends(current_user)):
+    """Update the signed-in user's name, role, department, and year."""
     if not user:
         raise HTTPException(401, "Not signed in.")
     updated = store.update_user_profile(user["id"], req.name, req.role, req.department, req.year)
@@ -211,6 +227,7 @@ def owner(
 
 
 def chat_id(cid: str) -> str:
+    """Validate chat ID format ([a-z0-9]{1,20}) to prevent malformed keys."""
     if not CHAT_ID.fullmatch(cid):
         raise HTTPException(400, "Invalid chat id.")
     return cid
@@ -218,11 +235,13 @@ def chat_id(cid: str) -> str:
 
 @app.get("/api/chats")
 def list_chats(who: str = Depends(owner)):
+    """List saved chat summaries belonging to the current user or guest client."""
     return store.list_chats(who)
 
 
 @app.get("/api/chats/{cid}")
 def read_chat(cid: str, who: str = Depends(owner)):
+    """Load a full saved chat conversation by ID for the current owner."""
     chat = store.get_chat(who, chat_id(cid))
     if not chat:
         raise HTTPException(404, "Chat not found.")
@@ -231,23 +250,27 @@ def read_chat(cid: str, who: str = Depends(owner)):
 
 @app.put("/api/chats/{cid}")
 def write_chat(cid: str, body: ChatBody, who: str = Depends(owner)):
+    """Create or update a chat conversation for the current owner."""
     store.save_chat(who, chat_id(cid), body.title, body.msgs)
     return {"ok": True}
 
 
 @app.delete("/api/chats/{cid}")
 def remove_chat(cid: str, who: str = Depends(owner)):
+    """Delete a saved chat conversation for the current owner."""
     store.delete_chat(who, chat_id(cid))
     return {"ok": True}
 
 
 @app.get("/api/stats")
 def stats():
+    """Return aggregate query, latency, and feedback metrics for the Insights dialog."""
     return store.stats()
 
 
 @app.get("/api/files/{name}")
 def get_file(name: str):
+    """Serve an uploaded source document safely (with path-traversal protection)."""
     root = config.PDF_DIR.resolve()
     path = (root / name).resolve()
     ext = path.suffix.lower()
@@ -271,6 +294,7 @@ def upload(
     _: None = Depends(rate_limit),
     __: None = Depends(require_admin),
 ):
+    """Validate, save, extract, and index an uploaded PDF/DOCX/CSV/XLSX/HTML document."""
     if not config.UPLOAD_ENABLED:
         raise HTTPException(403, "Uploads are disabled on this server.")
     name = ingest.safe_name(file.filename or "")
@@ -305,6 +329,7 @@ def upload(
 
 @app.delete("/api/docs/{name}")
 def delete_doc(name: str, __: None = Depends(require_admin)):
+    """Delete an indexed document and its stored file from disk and ChromaDB."""
     if not config.UPLOAD_ENABLED:
         raise HTTPException(403, "Deleting is disabled on this server.")
     if name != ingest.safe_name(name):
@@ -316,9 +341,11 @@ def delete_doc(name: str, __: None = Depends(require_admin)):
 
 @app.post("/api/chat")
 def chat(req: ChatRequest, _: None = Depends(rate_limit)):
+    """Stream grounded RAG answers and trace/source metadata over Server-Sent Events (SSE)."""
     history = [m.model_dump() for m in req.history]
 
     def event_stream():
+        """Yield formatted SSE frames for each event produced by rag.stream_answer."""
         for event, data in rag.stream_answer(
             req.question, history, req.sources, req.mode
         ):
@@ -333,6 +360,7 @@ def chat(req: ChatRequest, _: None = Depends(rate_limit)):
 
 @app.post("/api/feedback")
 def feedback(req: FeedbackRequest):
+    """Persist user thumbs-up/thumbs-down feedback for an assistant response."""
     store.add_feedback(req.question, req.answer, req.rating, req.mode)
     return {"ok": True}
 
