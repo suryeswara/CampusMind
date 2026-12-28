@@ -1,5 +1,6 @@
 """Cached lightweight ONNX embedding model and ChromaDB vector store factories."""
 
+import gc
 from functools import lru_cache
 
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
@@ -12,16 +13,23 @@ from backend import config
 class OnnxEmbeddings(Embeddings):
     """LangChain Embeddings wrapper around ChromaDB's built-in ONNX all-MiniLM-L6-v2.
 
-    Avoids loading PyTorch/sentence-transformers so the app fits in 512 MB RAM on Render Free.
+    Embeds in tiny batches so peak memory stays well under Render Free's 512 MB RAM limit.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, batch_size: int = 4) -> None:
         self._ef = DefaultEmbeddingFunction()
+        self._batch_size = batch_size
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
-        return [list(map(float, v)) for v in self._ef(texts)]
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self._batch_size):
+            batch = texts[i : i + self._batch_size]
+            out.extend(list(map(float, v)) for v in self._ef(batch))
+        if len(texts) > self._batch_size:
+            gc.collect()
+        return out
 
     def embed_query(self, text: str) -> list[float]:
         return list(map(float, self._ef([text])[0]))
